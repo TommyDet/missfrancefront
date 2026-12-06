@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { supabase } from '@/lib/supabase'
+import { hasFullAccess } from '@/lib/config'
 import PhotoCarousel from '@/views/PhotoCarousel.vue'
 import Countdown from '@/components/Countdown.vue'
 import { useRouter } from 'vue-router'
@@ -18,6 +19,11 @@ const selected = ref(null)
 const related = ref([])
 const user = ref(null)
 const router = useRouter()
+
+// --- fin du timer : redirection vers les résultats (sauf compte "resultat") ---
+function onFinished() {
+  if (!hasFullAccess(user.value)) router.replace('/resultat')
+}
 
 // --- détection mobile ---
 const mobile = ref(false)
@@ -106,8 +112,9 @@ async function openCarousel(photo) {
 // --- placement dans la grille ---
 
 // répartit n éléments en lignes de max `max`, de façon équilibrée (7 -> 3,2,2)
+// Math.max(1, ...) : avec max = Infinity (PC), n / Infinity = 0 ligne sinon
 function split(n, max) {
-  const lines = Math.ceil(n / max)
+  const lines = Math.max(1, Math.ceil(n / max))
   const base = Math.floor(n / lines)
   const extra = n % lines
   return Array.from({ length: lines }, (_, i) => base + (i < extra ? 1 : 0))
@@ -254,9 +261,9 @@ function onBannerTap() {
 </script>
 
 <template>
-  <Countdown />
+  <Countdown @finished="onFinished" />
 
-  <div class="grid" :style="{ '--cols': layout.cols }">
+  <div class="grid" :style="{ '--cols': layout.cols, '--cols2': layout.cols * 2 }">
     <h2
         v-for="b in layout.banners"
         :key="b.row"
@@ -323,7 +330,7 @@ function onBannerTap() {
   --size: 110px;
   --gap: 12px;
   display: grid;
-  grid-template-columns: repeat(calc(var(--cols) * 2), calc((var(--size) - var(--gap)) / 2));
+  grid-template-columns: repeat(var(--cols2), calc((var(--size) - var(--gap)) / 2));
   grid-auto-rows: auto; /* bandeaux et lignes de photos s'adaptent à leur contenu */
   gap: var(--gap);
   width: max-content;

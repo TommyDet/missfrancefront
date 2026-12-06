@@ -1,10 +1,11 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { DEADLINE } from '@/lib/config'
 
 const props = defineProps({
-  // les mois commencent à 0 en JS : 11 = décembre
-  target: { type: Date, default: () => new Date(2026, 11, 12, 20, 0, 0) },
+  target: { type: Date, default: () => DEADLINE },
 })
+const emit = defineEmits(['finished'])
 
 const now = ref(Date.now())
 let timer = null
@@ -16,6 +17,9 @@ onUnmounted(() => clearInterval(timer))
 
 const remaining = computed(() => Math.max(0, props.target.getTime() - now.value))
 const finished = computed(() => remaining.value === 0)
+
+// prévient le parent quand le timer arrive à zéro
+watch(finished, (v) => v && emit('finished'))
 
 const parts = computed(() => {
   const total = Math.floor(remaining.value / 1000)

@@ -1,5 +1,6 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import {supabase} from '@/lib/supabase'
+import {isClosed, hasFullAccess} from '@/lib/config'
 import Login from '@/views/Login.vue'
 import Accueil from '@/views/Accueil.vue'
 import Resultat from '@/views/Resultat.vue'
@@ -19,8 +20,14 @@ const router = createRouter({
 router.beforeEach(async (to) => {
     const { data: { session } } = await supabase.auth.getSession()
 
-    if (!session && to.path !== '/login') return '/login'
-    if (session && to.path === '/login') return '/accueil'
+    if (!session) return to.path !== '/login' ? '/login' : true
+
+    // après la fin du timer : seule la page résultats, sauf pour le compte "resultat"
+    if (isClosed() && !hasFullAccess(session.user)) {
+        return to.path === '/resultat' ? true : '/resultat'
+    }
+
+    if (to.path === '/login') return '/accueil'
 })
 
 export default router
