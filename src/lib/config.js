@@ -1,5 +1,5 @@
 // les mois commencent à 0 en JS : 11 = décembre
-export const DEADLINE = new Date(2026, 6, 12, 22, 36, 0)
+export const DEADLINE = new Date(2026, 11, 12, 22, 30, 0)
 
 // le pseudo "resultat" est converti en email dans Login.vue
 export const RESULT_EMAIL = 'resultat@monsite.app'
